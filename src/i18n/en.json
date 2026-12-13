@@ -64,7 +64,7 @@
     "title": "Contact", "intro": "Email is the best way to reach me.", "email": "Email", "copy": "Copy", "copied": "Copied", "github": "GitHub", "linkedin": "LinkedIn",
     "wechat": "WeChat", "wechatId": "WeChat ID", "qrAlt": "WeChat QR code", "upwork": "Upwork", "availability": "Available for internships, 24–30 h/week during the semester."
   },
-  "now": { "title": "Now", "updated": "Updated:", "lines": ["I'm a 3rd-year AI student at Harbin Engineering University (HEU), finishing this semester's coursework.", "I recently added spatial-context and whole-region models to <a href=\"{sst}\">SST Baselines</a>; the results are on the project page.", "I'm applying for AI/ML and full-stack internships.", "I'm open to remote work."] },
+  "now": { "title": "Now", "updated": "Updated:", "lines": ["I'm a 3rd-year AI student at Harbin Engineering University (HEU), finishing this semester's coursework.", "I recently added spatial-context and whole-region models to <a href=\"{sst}\">SST Baselines</a>; the results are on the project page.", "The <a href=\"{rag}\">Support RAG eval</a> demo (a fictional store, with a pre-registered evaluation) has been public since Dec 13, 2026.", "I'm applying for AI/ML and full-stack internships.", "I'm open to remote work."] },
   "notFound": { "title": "Page not found", "text": "This page does not exist.", "home": "Go to home page" },
   "footer": "Mukhammaddiyor Abdulazimov · Harbin, China",
   "ai": "Code written with Claude Code; methodology, decisions and verification are mine."
