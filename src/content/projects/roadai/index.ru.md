@@ -2,6 +2,7 @@
 title: RoadAI
 summary: "Платформа для управления трансферами (MVP, пилот в стадии подготовки): приложение водителя, панель диспетчера и извлечение данных из документов с помощью LLM с проверкой человеком."
 order: 3
+featured: false
 stats: [["646", "автоматических проверок"], ["3", "набора тестов"]]
 tags: [FastAPI, Flutter, React, PostgreSQL]
 repo: https://github.com/diyor-ai/roadai-case-study

@@ -2,6 +2,7 @@
 title: RoadAI
 summary: "接送运营平台（MVP，试点准备中）：司机应用、调度控制台，以及带人工审核的 LLM 单据信息提取。"
 order: 3
+featured: false
 stats: [["646", "项自动化检查"], ["3", "套测试"]]
 tags: [FastAPI, Flutter, React, PostgreSQL]
 repo: https://github.com/diyor-ai/roadai-case-study

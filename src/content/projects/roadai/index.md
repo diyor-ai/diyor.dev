@@ -2,6 +2,7 @@
 title: RoadAI
 summary: "Transfer-operations platform (MVP, pilot in preparation): driver app, dispatcher dashboard and LLM document extraction with human review."
 order: 3
+featured: false
 stats: [["646", "automated checks"], ["3", "test suites"]]
 tags: [FastAPI, Flutter, React, PostgreSQL]
 repo: https://github.com/diyor-ai/roadai-case-study

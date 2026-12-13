@@ -15,6 +15,8 @@ const projects = defineCollection({
     tags: z.array(z.string()),
     repo: z.url(),
     repoLabel: z.string().optional(),
+    /** false: listed under "Other projects" (with a link to its detail page) instead of the featured cards. */
+    featured: z.boolean().default(true),
   }),
 });
 

@@ -2,6 +2,7 @@
 title: RoadAI
 summary: "Transfer xizmatlarini boshqarish platformasi (MVP, pilot tayyorlanmoqda): haydovchi ilovasi, dispetcher paneli va inson tekshiruvi bilan LLM orqali hujjatdan ma’lumot ajratib olish."
 order: 3
+featured: false
 stats: [["646", "avtomatik tekshiruv"], ["3", "test to‘plami"]]
 tags: [FastAPI, Flutter, React, PostgreSQL]
 repo: https://github.com/diyor-ai/roadai-case-study

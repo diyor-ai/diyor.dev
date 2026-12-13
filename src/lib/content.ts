@@ -9,12 +9,12 @@ export async function getProjects(lang: Lang) {
     .sort((a, b) => a.data.order - b.data.order);
 }
 
-/** Projects for a language; any slug not yet translated is filled in from English and flagged `fb`. */
-export async function getProjectsWithFallback(lang: Lang) {
+/** Projects for a language; any slug not yet translated is filled in from English and flagged `fb`.
+ *  `featured` true: the featured cards; false: projects listed under "Other projects". */
+export async function getProjectsWithFallback(lang: Lang, featured = true) {
   const own = (await getProjects(lang)).map((p) => ({ ...p, fb: false }));
-  if (lang === 'en') return own;
-  const fill = (await getProjects('en')).filter((p) => !own.some((o) => o.slug === p.slug)).map((p) => ({ ...p, fb: true }));
-  return [...own, ...fill].sort((a, b) => a.data.order - b.data.order);
+  const fill = lang === 'en' ? [] : (await getProjects('en')).filter((p) => !own.some((o) => o.slug === p.slug)).map((p) => ({ ...p, fb: true }));
+  return [...own, ...fill].filter((p) => p.data.featured === featured).sort((a, b) => a.data.order - b.data.order);
 }
 
 export async function getPosts(lang?: Lang) {
