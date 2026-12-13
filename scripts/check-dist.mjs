@@ -19,6 +19,12 @@ const SITE = fs.readFileSync(path.join(ROOT, 'src/config.ts'), 'utf8').match(/SI
 const LOCALES = ['en', 'zh', 'ru', 'uz'];
 const HREFLANG = { en: 'en', zh: 'zh-CN', ru: 'ru', uz: 'uz' };
 const args = new Set(process.argv.slice(2));
+// Featured cards, in this order, on every home and /projects/ page; non-featured projects with a detail page.
+const FEATURED = ['cpu-inference-bench', 'sst-baselines', 'support-rag-eval', 'gesture-control'];
+const NON_FEATURED = ['roadai'];
+// Project pages whose translations are checked number-for-number against English.
+const NUMBER_PARITY = ['support-rag-eval'];
+const BANNED = { 'support-rag-eval': ['production', 'accurate', 'state-of-the-art', 'answers only from'] };
 
 // ---------- tiny test harness ----------
 let failed = 0, passed = 0;
@@ -257,6 +263,36 @@ console.log(`\nPhase 1: source parity (${ROOT})`);
   report('full-size figure copies match their source images', bad);
 }
 
+
+// Numbers in a translated project page must be the numbers of the English page (RU/UZ decimal commas normalised).
+{
+  const bad = [];
+  const nums = (md) => new Set((md.replace(/\]\(\.\/[^)]*\)/g, ']').match(/\d+(?:[.,]\d+)*/g) ?? [])
+    .map((n) => n.replace(/,(?=\d+$)/, '.')));
+  const fm = (md, k) => md.match(new RegExp(`^${k}:(.*)$`, 'm'))?.[1] ?? '';
+  const same = (a, b) => [...a].sort().join() === [...b].sort().join();
+  for (const slug of NUMBER_PARITY) {
+    const dir = path.join(ROOT, 'src/content/projects', slug);
+    const en = read(path.join(dir, 'index.md'));
+    for (const l of LOCALES.slice(1)) {
+      const md = read(path.join(dir, `index.${l}.md`));
+      const want = nums(en), have = nums(md);
+      for (const n of want) if (!have.has(n)) bad.push(`${slug} ${l}: missing number ${n}`);
+      for (const n of have) if (!want.has(n)) bad.push(`${slug} ${l}: number ${n} not in English`);
+      for (const k of ['summary', 'stats']) if (!same(nums(fm(en, k)), nums(fm(md, k)))) bad.push(`${slug} ${l}: ${k} numbers differ from English`);
+    }
+  }
+  report(`numbers in translations match English (${NUMBER_PARITY.join(', ')})`, bad);
+}
+{
+  const bad = [];
+  for (const [slug, words] of Object.entries(BANNED)) {
+    const md = read(path.join(ROOT, 'src/content/projects', slug, 'index.md')).toLowerCase();
+    for (const w of words) if (md.includes(w)) bad.push(`${slug}: contains "${w}"`);
+  }
+  report('banned wording absent from project pages', bad);
+}
+
 console.log('\nPhase 2: built output (dist/)');
 const DIST = path.join(ROOT, 'dist');
 if (!fs.existsSync(path.join(DIST, 'index.html'))) {
@@ -301,6 +337,50 @@ const main = siteChecks(DIST, '');
     }
   }
   report('metadata: html lang, title, description, Open Graph, og:locale(:alternate), aria labels', bad);
+}
+
+// Featured order on every home and /projects/ page; non-featured projects listed under "Other projects" with their detail page.
+{
+  const bad = [];
+  for (const l of LOCALES) {
+    for (const p of ['/', '/projects/']) {
+      const html = main.pages.find((x) => x.lang === l && x.path === p).html;
+      const cards = [...html.matchAll(/<a class="card-title" href="[^"]*\/projects\/([^/]+)\/"/g)].map((m) => m[1]);
+      if (cards.join() !== FEATURED.join()) bad.push(`${localeUrl(l, p)}: featured ${cards.join()} ≠ ${FEATURED.join()}`);
+    }
+    const html = main.pages.find((x) => x.lang === l && x.path === '/projects/').html;
+    const rows = html.match(/<ul class="rows">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+    for (const slug of NON_FEATURED) {
+      if (!rows.includes(`href="${localeUrl(l, `/projects/${slug}/`)}"`)) bad.push(`${localeUrl(l, '/projects/')}: ${slug} not linked from "Other projects"`);
+      if (!main.has(l, `/projects/${slug}/`)) bad.push(`${l}: detail page /projects/${slug}/ missing`);
+    }
+  }
+  report(`featured cards ${FEATURED.join(' · ')}; ${NON_FEATURED.join(', ')} under "Other projects" with its detail page`, bad);
+}
+
+// Person JSON-LD on every home page, and the portrait alt text
+{
+  const bad = [];
+  const cfg = read(path.join(ROOT, 'src/config.ts'));
+  const c = (k) => cfg.match(new RegExp(`export const ${k}\\b[^=]*= '([^']+)'`))?.[1];
+  const sameAs = [c('LINKEDIN'), c('GITHUB'), c('DEVTO'), c('UPWORK')];
+  for (const l of LOCALES) {
+    const html = main.pages.find((x) => x.lang === l && x.path === '/').html;
+    const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    if (!raw) { bad.push(`${l}: no JSON-LD`); continue; }
+    const d = JSON.parse(raw);
+    const keys = Object.keys(d).sort().join();
+    if (keys !== ['@context', '@type', 'affiliation', 'image', 'jobTitle', 'name', 'sameAs', 'url'].sort().join()) bad.push(`${l}: JSON-LD keys ${keys}`);
+    if (d['@type'] !== 'Person' || d.name !== 'Mukhammaddiyor Abdulazimov' || d.url !== `${SITE}/`) bad.push(`${l}: @type/name/url wrong`);
+    if (JSON.stringify(d.sameAs) !== JSON.stringify(sameAs)) bad.push(`${l}: sameAs ${d.sameAs}`);
+    const hero = json(l).hero.headline.split(' · ')[0];
+    if (d.jobTitle !== hero || /\bengineer\b/i.test(d.jobTitle)) bad.push(`${l}: jobTitle "${d.jobTitle}" (hero "${hero}")`);
+    const img = d.image ? new URL(d.image) : null;
+    if (!img || img.origin !== SITE || !fs.existsSync(path.join(DIST, img.pathname)) || !html.includes(`src="${img.pathname}"`)) bad.push(`${l}: image ${d.image} is not the hero portrait in dist/`);
+    const alt = html.match(/<img[^>]*class="photo"[^>]*>/)?.[0].match(/alt="([^"]*)"/)?.[1];
+    if (!alt?.includes('Mukhammaddiyor Abdulazimov')) bad.push(`${l}: portrait alt "${alt}" lacks the full name`);
+  }
+  report('Person JSON-LD on each home page (fields, sameAs, hero jobTitle, portrait image); portrait alt has full name', bad);
 }
 
 // CV button labels are explicit about the file language
@@ -378,7 +458,7 @@ if (args.has('--no-fallback')) {
     fs.cpSync(ROOT, tmp, { recursive: true, filter: (s) => !/(^|[\\/])(node_modules|dist|\.astro|\.git)([\\/]|$)/.test(path.relative(ROOT, s)) });
     fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(tmp, 'node_modules'), 'dir');
     const rm = (f) => fs.rmSync(path.join(tmp, 'src/content', f));
-    rm('projects/roadai/index.uz.md');             // project missing in Uzbek
+    rm('projects/gesture-control/index.uz.md');    // featured project missing in Uzbek
     rm('blog/cpu-benchmark-noise/index.ru.md');    // post missing in Russian
     try {
       execFileSync(process.execPath, [path.join(ROOT, 'node_modules/astro/bin/astro.mjs'), 'build'], { cwd: tmp, stdio: 'pipe', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } });
@@ -390,15 +470,15 @@ if (args.has('--no-fallback')) {
     const fb = siteChecks(path.join(tmp, 'dist'), '[fallback] ');
     const page = (l, p) => fb.pages.find((x) => !x.is404 && x.lang === l && x.path === p);
     const bad = [];
-    if (page('uz', '/projects/roadai/')) bad.push('uz roadai page should not exist');
+    if (page('uz', '/projects/gesture-control/')) bad.push('uz gesture-control page should not exist');
     if (page('ru', '/blog/cpu-benchmark-noise/')) bad.push('ru post page should not exist');
     const sw = (l, p) => parseSwitcher(page(l, p).html).map((a) => a.href);
     // project missing in uz: switcher → /uz/projects/, hreflang omits uz
     for (const l of ['en', 'zh', 'ru']) {
-      const href = sw(l, '/projects/roadai/')[LOCALES.indexOf('uz')];
-      if (href !== '/uz/projects/') bad.push(`${l} roadai switcher → uz is ${href}, expected /uz/projects/`);
+      const href = sw(l, '/projects/gesture-control/')[LOCALES.indexOf('uz')];
+      if (href !== '/uz/projects/') bad.push(`${l} gesture-control switcher → uz is ${href}, expected /uz/projects/`);
     }
-    if (parseHead(page('en', '/projects/roadai/').html).alternates.some((a) => a.hreflang === 'uz')) bad.push('en roadai still advertises hreflang=uz');
+    if (parseHead(page('en', '/projects/gesture-control/').html).alternates.some((a) => a.hreflang === 'uz')) bad.push('en gesture-control still advertises hreflang=uz');
     // post missing in ru: switcher → /ru/blog/
     const href = sw('en', '/blog/cpu-benchmark-noise/')[LOCALES.indexOf('ru')];
     if (href !== '/ru/blog/') bad.push(`en post switcher → ru is ${href}, expected /ru/blog/`);
@@ -407,13 +487,13 @@ if (args.has('--no-fallback')) {
     // uz Projects + Home list the English project, flagged and linked to the English page
     for (const p of ['/', '/projects/']) {
       const html = page('uz', p).html;
-      const card = html.match(/<article[^>]*class="card"[^>]*lang="en"[^>]*>[\s\S]*?<\/article>/g)?.find((c) => c.includes('href="/projects/roadai/"'));
-      if (!card) bad.push(`uz ${p}: English fallback card for roadai missing`);
+      const card = html.match(/<article[^>]*class="card"[^>]*lang="en"[^>]*>[\s\S]*?<\/article>/g)?.find((c) => c.includes('href="/projects/gesture-control/"'));
+      if (!card) bad.push(`uz ${p}: English fallback card for gesture-control missing`);
       else {
         if (!card.includes('class="badge"')) bad.push(`uz ${p}: fallback card has no language badge`);
-        if (card.includes('href="/uz/projects/roadai/"')) bad.push(`uz ${p}: fallback card links to a non-existent page`);
+        if (card.includes('href="/uz/projects/gesture-control/"')) bad.push(`uz ${p}: fallback card links to a non-existent page`);
       }
-      if (html.includes('/uz/projects/roadai/')) bad.push(`uz ${p}: dangling link to /uz/projects/roadai/`);
+      if (html.includes('/uz/projects/gesture-control/')) bad.push(`uz ${p}: dangling link to /uz/projects/gesture-control/`);
     }
     // ru blog list shows the English post, badged, linking to the English URL
     const ruList = page('ru', '/blog/').html;
