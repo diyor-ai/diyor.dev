@@ -1,6 +1,7 @@
 export const SITE = 'https://diyor.dev';
 export const EMAIL = 'hi@diyor.dev';
 export const GITHUB = 'https://github.com/diyor-ai';
+export const DEVTO = 'https://dev.to/diyor-ai';
 export const LINKEDIN = 'https://linkedin.com/in/muhammaddiyorabdulazimov';
 export const WECHAT_ID = 'mukhammaddiyor';
 export const UPWORK: string | null = 'https://www.upwork.com/freelancers/~01f2416f81e4323d11';

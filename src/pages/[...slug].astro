@@ -10,7 +10,9 @@ import Contact from '../views/Contact.astro';
 import Now from '../views/Now.astro';
 import { getT, locales, type Lang } from '../i18n/utils';
 import { getProjects, getPosts } from '../lib/content';
-import { SITE, GITHUB, LINKEDIN, UPWORK } from '../config';
+import { getImage } from 'astro:assets';
+import photo from '../assets/photo.jpg';
+import { SITE, GITHUB, LINKEDIN, DEVTO, UPWORK } from '../config';
 
 export async function getStaticPaths() {
   const out: any[] = [];
@@ -50,11 +52,14 @@ const meta: Record<string, [string, string]> = {
   now: [t.meta.nowTitle, t.meta.nowDesc],
 };
 const [title, description] = meta[view];
+// Same options as the hero <Image> in Home.astro, so this resolves to the very file the hero shows.
+const portrait = view === 'home' ? await getImage({ src: photo, width: 440, height: 660, format: 'webp', quality: 70 }) : undefined;
 const jsonLd = view === 'home' ? {
-  '@context': 'https://schema.org', '@type': 'Person', name: 'Mukhammaddiyor Abdulazimov', url: SITE,
-  sameAs: [GITHUB, LINKEDIN, ...(UPWORK ? [UPWORK] : [])], alumniOf: { '@type': 'CollegeOrUniversity', name: 'Harbin Engineering University' },
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Mukhammaddiyor Abdulazimov', url: `${SITE}/`,
+  image: new URL(portrait!.src, SITE).href,
+  jobTitle: t.hero.headline.split(' · ')[0], // the hero's student wording, in the page language
   affiliation: { '@type': 'CollegeOrUniversity', name: 'Harbin Engineering University' },
-  jobTitle: 'Artificial Intelligence student',
+  sameAs: [LINKEDIN, GITHUB, DEVTO, ...(UPWORK ? [UPWORK] : [])],
 } : undefined;
 ---
 <Base lang={lang} title={title} description={description} path={path} langs={langs} jsonLd={jsonLd} type={view === 'post' ? 'article' : 'website'} ogPath={view === 'project' ? `/og/${entry.slug}.png` : undefined}>
