@@ -11,6 +11,13 @@ repo: https://github.com/diyor-ai/support-rag-eval
 ## Bu nima
 Uy-ro‘zg‘or buyumlari sotadigan to‘qima Kettlewick Home do‘koni uchun retrieval-augmented qo‘llab-quvvatlash boti. Mijozlar ingliz, rus yoki o‘zbek tilida so‘raydi; yordam sahifalari ingliz tilida. Bot faqat shu 25 ta sahifa asosida javob berish, foydalangan sahifalariga havola qilish va javob ularda bo‘lmasa, buni ochiq aytish uchun mo‘ljallangan. Loyihaning asosiy qismi — baholash: oldindan ro‘yxatdan o‘tkazilgan protokol, muzlatilgan savollar to‘plami, bitta test ishga tushirish hamda ishonch oraliqlari va cheklovlari bilan berilgan natijalar.
 
+<figure class="video-fig video-fig--capped">
+<video controls preload="none" playsinline width="720" height="714" poster="/media/support-rag-eval-demo-poster.webp" aria-label="Support RAG eval demosi: ingliz va o‘zbek tilidagi savollarga manbali javob, doiradan tashqaridagi ruscha savol rad etildi">
+<source src="/media/support-rag-eval-demo.mp4" type="video/mp4">
+</video>
+<figcaption>Demo: ingliz tilidagi bitta va o‘zbek tilidagi bitta savolga bosiladigan manbalar bilan javob berildi, doiradan tashqaridagi ruscha savol esa rad etildi. Video, 54 soniya, ovozsiz.</figcaption>
+</figure>
+
 ## Qanday ishlaydi
 25 ta yordam sahifasi 83 ta bo‘lakka ajratilgan; vektor ma’lumotlar bazasi yo‘q, faqat numpy matritsasi. Asosiy konfiguratsiyada Claude Haiku 5.5 avval savolni qisqa inglizcha so‘rovga aylantiradi (so‘rov tekshiriladi, 1 marta qayta urinish bor; aks holda asl savol ishlatiladi). Qidiruv gibrid: BM25 va multilingual-e5-base reciprocal rank fusion (RRF) bilan birlashtirilib, eng yaxshi 5 ta bo‘lakni qaytaradi. Generator (u ham Haiku 5.5) asl savolni va shu 5 ta bo‘lakni ko‘radi va JSON qaytaradi: "hujjatlarda yo‘q" belgisi, `[DOC-ID]` havolalari bilan javob va manbalar. LLM hakam (o‘sha model) javobni namunaviy javob bilan solishtiradi. Demo sahifa javobni bosiladigan havolalar bilan ko‘rsatadi; ular topilgan bo‘lakni ochadi.
 

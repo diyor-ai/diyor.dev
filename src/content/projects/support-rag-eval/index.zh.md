@@ -11,6 +11,13 @@ repo: https://github.com/diyor-ai/support-rag-eval
 ## 这是什么
 一个为虚构家居用品商店 Kettlewick Home 搭建的检索增强（retrieval-augmented）客服机器人。顾客用英语、俄语或乌兹别克语提问；帮助页面是英文的。机器人的设计目标是只依据这 25 个页面回答，引用所用的页面，并在页面中没有答案时明确说明。项目的重点是评估：预注册的协议、冻结的问题集、一次测试运行，以及附带置信区间和局限说明的结果。
 
+<figure class="video-fig video-fig--capped">
+<video controls preload="none" playsinline width="720" height="714" poster="/media/support-rag-eval-demo-poster.webp" aria-label="Support RAG eval 演示：英语和乌兹别克语问题得到带来源的回答，超出范围的俄语问题被拒绝">
+<source src="/media/support-rag-eval-demo.mp4" type="video/mp4">
+</video>
+<figcaption>演示：一个英语问题和一个乌兹别克语问题得到带可点击来源的回答，一个超出范围的俄语问题被拒绝。视频，54 秒，无声音。</figcaption>
+</figure>
+
 ## 工作原理
 25 个帮助页面被切分为 83 个片段；没有向量数据库，只有一个 numpy 矩阵。在主配置中，Claude Haiku 5.5 先把问题改写成简短的英文查询（查询会经过校验，可重试 1 次；否则使用原始问题）。检索是混合式的：BM25 与 multilingual-e5-base 通过 reciprocal rank fusion（RRF）融合，返回前 5 个片段。生成器（同样是 Haiku 5.5）看到原始问题和这 5 个片段，返回 JSON：一个"不在文档中"标志、带 `[DOC-ID]` 引用的回答，以及来源。LLM 评审（同一模型）把回答与参考答案进行比较。演示页面会显示回答，其中的引用可点击，打开检索到的片段。
 

@@ -11,6 +11,13 @@ repo: https://github.com/diyor-ai/support-rag-eval
 ## What it is
 A retrieval-augmented support bot for a made-up home-goods store, Kettlewick Home. Customers ask in English, Russian or Uzbek; the help pages are in English. The bot is designed to answer only from those 25 pages, to cite the pages it used, and to say so when the answer is not in them. The point of the project is the evaluation: a pre-registered protocol, a frozen question set, one test run, and results reported with confidence intervals and with their limitations.
 
+<figure class="video-fig video-fig--capped">
+<video controls preload="none" playsinline width="720" height="714" poster="/media/support-rag-eval-demo-poster.webp" aria-label="Support RAG eval demo: questions in English and Uzbek answered with sources, an out-of-scope Russian question refused">
+<source src="/media/support-rag-eval-demo.mp4" type="video/mp4">
+</video>
+<figcaption>Demo: a question in English and one in Uzbek answered with clickable sources, and a Russian out-of-scope question refused. Video, 54 s, no sound.</figcaption>
+</figure>
+
 ## How it works
 The 25 help pages are split into 83 chunks; there is no vector database, only a numpy matrix. In the primary configuration, Claude Haiku 5.5 first rewrites the question as a short English query (the query is validated, with one retry; otherwise the original question is used). Retrieval is hybrid: BM25 and multilingual-e5-base, fused with reciprocal rank fusion (RRF), returning the top 5 chunks. The generator (also Haiku 5.5) sees the original question and those 5 chunks and returns JSON: a "not in documents" flag, an answer with `[DOC-ID]` citations, and its sources. An LLM judge (the same model) compares the answer with a reference answer. A demo page shows the answer with clickable citations that open the retrieved chunk.
 

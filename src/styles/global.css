@@ -215,6 +215,7 @@ h2 { font-size: 1.45rem; margin-bottom: var(--s5); } .block-head h2 { margin: 0;
 .prose .video-fig { margin: var(--s5) 0 0; max-width: 800px; }
 .prose .video-fig video { width: 100%; height: auto; display: block; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
 .prose .video-fig figcaption { font-size: 14px; color: var(--muted); text-align: center; margin-top: var(--s2); }
+.prose .video-fig--capped video { width: auto; max-width: 100%; max-height: 70vh; margin-inline: auto; }
 
 /* hand-written SVG bar chart (CPU benchmark page): site tokens only, labels carry the values */
 .prose .chart-fig { margin: var(--s5) 0 0; max-width: 460px; }
