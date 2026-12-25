@@ -40,7 +40,7 @@
   "experience": {
     "title": "经历", "intro": "工作、项目与学习。", "education": "教育背景", "stackLabel": "技术栈：", "liveLink": "在线网站",
     "items": [
-      { "period": "2026 年 9 月 – 至今", "title": "RoadAI", "org": "个人项目", "text": "带有 AI 单据信息提取功能的接送运营平台。需求规格、架构、代码审查和真机测试由我负责；大部分代码由 Claude Code 编写。", "links": [{ "label": "案例分析", "url": "https://github.com/diyor-ai/roadai-case-study" }] },
+      { "period": "2026 年 9 月 – 12 月", "title": "RoadAI", "org": "个人项目", "text": "机场与酒店接送的调度系统，带 AI 单据读取功能。规格说明、设计决策、真机测试与验证由我完成；大部分代码由 AI 编程代理（Claude Code）编写。", "links": [{ "label": "案例分析", "url": "https://github.com/diyor-ai/roadai-case-study" }] },
       { "period": "2023 年 3 月 – 2025 年 8 月（2024 年 9 月起远程兼职）", "title": "全栈学徒", "org": "Kadirov.DEV", "text": "学徒制，参与付费客户项目。在真实客户项目中积累了 2 年以上的全栈开发经验。",
         "stack": ["PHP", "Laravel", "Symfony", "Vue.js", "MySQL", "Tailwind CSS"],
         "projects": [

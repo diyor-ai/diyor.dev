@@ -40,7 +40,7 @@
   "experience": {
     "title": "Tajriba", "intro": "Ish, loyihalar va ta’lim.", "education": "Ta’lim", "stackLabel": "Stek:", "liveLink": "Jonli sayt",
     "items": [
-      { "period": "2026-yil sentyabr – hozirgacha", "title": "RoadAI", "org": "Mustaqil loyiha", "text": "AI yordamida voucherlardan ma’lumot ajratib olish imkoniyatiga ega transfer xizmatlarini boshqarish platformasi. Texnik topshiriq, arxitektura, kod ko‘rigi va qurilmada sinov menga tegishli; kodning ko‘p qismi Claude Code yordamida yozilgan.", "links": [{ "label": "Loyiha tahlili", "url": "https://github.com/diyor-ai/roadai-case-study" }] },
+      { "period": "2026-yil sentyabr – dekabr", "title": "RoadAI", "org": "Mustaqil loyiha", "text": "Aeroport va mehmonxona o‘rtasidagi transferlar uchun AI yordamida voucher o‘qiydigan dispetcherlik tizimi. Texnik topshiriqlar, dizayn qarorlari, haqiqiy telefondagi sinovlar va tekshiruv menga tegishli; kodning ko‘p qismini AI dasturlash agentlari (Claude Code) yozgan.", "links": [{ "label": "Loyiha tahlili", "url": "https://github.com/diyor-ai/roadai-case-study" }] },
       { "period": "2023-yil mart – 2025-yil avgust (2024-yil sentyabrdan masofaviy, qisman bandlik)", "title": "Full-stack shogirdlik", "org": "Kadirov.DEV", "text": "Pullik mijoz loyihalarida ishlashni o‘z ichiga olgan shogirdlik. Real mijoz loyihalarida 2+ yillik full-stack tajriba.",
         "stack": ["PHP", "Laravel", "Symfony", "Vue.js", "MySQL", "Tailwind CSS"],
         "projects": [

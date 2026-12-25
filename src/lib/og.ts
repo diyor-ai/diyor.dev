@@ -6,7 +6,7 @@ export const OG_METRICS: Record<string, { value: string; label: string }> = {
   'cpu-inference-bench': { value: '3.48×', label: 'INT8 speedup' },
   'sst-baselines': { value: '6 baselines', label: '2020-2025 test' },
   'support-rag-eval': { value: '18/30', label: 'correct answers' },
-  roadai: { value: '646', label: 'automated checks' },
+  roadai: { value: '945', label: 'automated tests and checks' },
   'gesture-control': { value: '29.9 FPS', label: 'camera + tracking, CPU' },
 };
 

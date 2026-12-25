@@ -40,7 +40,7 @@
   "experience": {
     "title": "Experience", "intro": "Work, projects and studies.", "education": "Education", "stackLabel": "Stack:", "liveLink": "Live site",
     "items": [
-      { "period": "Sep 2026 – present", "title": "RoadAI", "org": "Independent project", "text": "Transfer-operations platform with AI voucher extraction. Specifications, architecture, code review and on-device testing are mine; most code was written with Claude Code.", "links": [{ "label": "Case study", "url": "https://github.com/diyor-ai/roadai-case-study" }] },
+      { "period": "Sep – Dec 2026", "title": "RoadAI", "org": "Independent project", "text": "Dispatch system for airport-to-hotel transfers, with AI voucher reading. Specs, design decisions, real-phone tests and verification are mine; AI coding agents (Claude Code) wrote most of the code.", "links": [{ "label": "Case study", "url": "https://github.com/diyor-ai/roadai-case-study" }] },
       { "period": "Mar 2023 – Aug 2025 (remote part-time from Sep 2024)", "title": "Full-stack apprenticeship", "org": "Kadirov.DEV", "text": "Apprenticeship with work on paid client projects. 2+ years of full-stack experience on real client projects.",
         "stack": ["PHP", "Laravel", "Symfony", "Vue.js", "MySQL", "Tailwind CSS"],
         "projects": [

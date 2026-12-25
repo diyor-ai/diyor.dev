@@ -23,8 +23,11 @@ const args = new Set(process.argv.slice(2));
 const FEATURED = ['cpu-inference-bench', 'sst-baselines', 'support-rag-eval', 'gesture-control'];
 const NON_FEATURED = ['roadai'];
 // Project pages whose translations are checked number-for-number against English.
-const NUMBER_PARITY = ['support-rag-eval'];
-const BANNED = { 'support-rag-eval': ['production', 'accurate', 'state-of-the-art', 'answers only from'] };
+const NUMBER_PARITY = ['support-rag-eval', 'roadai'];
+const BANNED = {
+  'support-rag-eval': ['production', 'accurate', 'state-of-the-art', 'answers only from'],
+  roadai: ['pilot in preparation', 'commercial', 'accuracy', '646', 'emulator-verified'],
+};
 
 // ---------- tiny test harness ----------
 let failed = 0, passed = 0;
@@ -264,10 +267,11 @@ console.log(`\nPhase 1: source parity (${ROOT})`);
 }
 
 
-// Numbers in a translated project page must be the numbers of the English page (RU/UZ decimal commas normalised).
+// Numbers in a translated project page must be the numbers of the English page (RU/UZ decimal commas normalised;
+// Chinese month numbers are skipped because the other languages write the month as a word).
 {
   const bad = [];
-  const nums = (md) => new Set((md.replace(/\]\(\.\/[^)]*\)/g, ']').match(/\d+(?:[.,]\d+)*/g) ?? [])
+  const nums = (md) => new Set((md.replace(/\]\(\.\/[^)]*\)/g, ']').replace(/\d+ 月/g, '月').match(/\d+(?:[.,]\d+)*/g) ?? [])
     .map((n) => n.replace(/,(?=\d+$)/, '.')));
   const fm = (md, k) => md.match(new RegExp(`^${k}:(.*)$`, 'm'))?.[1] ?? '';
   const same = (a, b) => [...a].sort().join() === [...b].sort().join();
